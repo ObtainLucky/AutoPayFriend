@@ -19,14 +19,28 @@ class PreferencesManager(context: Context) {
         private const val KEY_MIN_PAYMENT = "min_payment"
         private const val KEY_MAX_PAYMENT = "max_payment"
         private const val KEY_ENABLE_MAX_PAYMENT = "enable_max_payment"
-        private const val KEY_NICKNAME_PREFIX = "nickname_"
         private const val KEY_NICKNAME_COUNT = "nickname_count"
-        private const val KEY_RANDOM_PRECISION_CENTS = "random_precision_cents"
-        private const val KEY_RANDOM_PRECISION_JIAO = "random_precision_jiao"
+        private const val KEY_NICKNAME_PREFIX = "nickname_"
         private const val KEY_RANDOM_PRECISION_YUAN = "random_precision_yuan"
+        private const val KEY_RANDOM_PRECISION_JIAO = "random_precision_jiao"
+        private const val KEY_RANDOM_PRECISION_FEN = "random_precision_fen"
+        private const val KEY_RANDOM_PRECISION_CENTS = "random_precision_cents"
         private const val KEY_RANDOM_PRECISION_TEN_YUAN = "random_precision_ten_yuan"
         private const val KEY_RANDOM_PRECISION_HUNDRED_YUAN = "random_precision_hundred_yuan"
         private const val KEY_RANDOM_PRECISION_THOUSAND_YUAN = "random_precision_thousand_yuan"
+        
+        // VIP功能相关
+        private const val KEY_VIP_STATUS = "vip_status"
+        private const val KEY_VIP_ENABLED = "vip_enabled"
+        private const val KEY_VIP_UNLUCKY_PROBABILITY = "vip_unlucky_probability"
+        private const val KEY_VIP_LUCKY_PROBABILITY = "vip_lucky_probability"
+        private const val KEY_VIP_UNLUCKY_NICKNAME = "vip_unlucky_nickname"
+        private const val KEY_VIP_LUCKY_NICKNAME = "vip_lucky_nickname"
+        private const val KEY_VIP_UNLUCKY_NICKNAMES = "vip_unlucky_nicknames"
+        private const val KEY_VIP_LUCKY_NICKNAMES = "vip_lucky_nicknames"
+        private const val KEY_VIP_UNLUCKY_NICKNAME_PROBABILITY = "vip_unlucky_nickname_probability"
+        private const val KEY_VIP_LUCKY_NICKNAME_PROBABILITY = "vip_lucky_nickname_probability"
+        private const val VIP_PASSWORD = "woshivip"
     }
     
     /**
@@ -298,5 +312,91 @@ class PreferencesManager(context: Context) {
      */
     fun clearAll() {
         sharedPreferences.edit().clear().apply()
+    }
+    
+    // VIP功能相关方法
+    fun verifyVipPassword(password: String): Boolean {
+        return password == VIP_PASSWORD
+    }
+    
+    fun saveVipStatus(isVip: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_VIP_STATUS, isVip).apply()
+    }
+    
+    fun getVipStatus(): Boolean {
+        return sharedPreferences.getBoolean(KEY_VIP_STATUS, false)
+    }
+    
+    fun saveVipEnabled(enabled: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_VIP_ENABLED, enabled).apply()
+    }
+    
+    fun getVipEnabled(): Boolean {
+        return sharedPreferences.getBoolean(KEY_VIP_ENABLED, false)
+    }
+    
+    fun saveVipUnluckyProbability(probability: Float) {
+        sharedPreferences.edit().putFloat(KEY_VIP_UNLUCKY_PROBABILITY, probability).apply()
+    }
+    
+    fun getVipUnluckyProbability(): Float {
+        return sharedPreferences.getFloat(KEY_VIP_UNLUCKY_PROBABILITY, 0.3f) // 默认30%
+    }
+    
+    fun saveVipLuckyProbability(probability: Float) {
+        sharedPreferences.edit().putFloat(KEY_VIP_LUCKY_PROBABILITY, probability).apply()
+    }
+    
+    fun getVipLuckyProbability(): Float {
+        return sharedPreferences.getFloat(KEY_VIP_LUCKY_PROBABILITY, 0.3f) // 默认30%
+    }
+    
+    fun saveVipUnluckyNickname(nickname: String) {
+        sharedPreferences.edit().putString(KEY_VIP_UNLUCKY_NICKNAME, nickname).apply()
+    }
+    
+    fun getVipUnluckyNickname(): String {
+        return sharedPreferences.getString(KEY_VIP_UNLUCKY_NICKNAME, "") ?: ""
+    }
+    
+    fun saveVipLuckyNickname(nickname: String) {
+        sharedPreferences.edit().putString(KEY_VIP_LUCKY_NICKNAME, nickname).apply()
+    }
+    
+    fun getVipLuckyNickname(): String {
+        return sharedPreferences.getString(KEY_VIP_LUCKY_NICKNAME, "") ?: ""
+    }
+    
+    // VIP多昵称设置方法
+    fun saveVipUnluckyNicknames(nicknames: String) {
+        sharedPreferences.edit().putString(KEY_VIP_UNLUCKY_NICKNAMES, nicknames).apply()
+    }
+    
+    fun getVipUnluckyNicknames(): String {
+        return sharedPreferences.getString(KEY_VIP_UNLUCKY_NICKNAMES, "") ?: ""
+    }
+    
+    fun saveVipLuckyNicknames(nicknames: String) {
+        sharedPreferences.edit().putString(KEY_VIP_LUCKY_NICKNAMES, nicknames).apply()
+    }
+    
+    fun getVipLuckyNicknames(): String {
+        return sharedPreferences.getString(KEY_VIP_LUCKY_NICKNAMES, "") ?: ""
+    }
+    
+    fun saveVipUnluckyNicknameProbability(probability: Float) {
+        sharedPreferences.edit().putFloat(KEY_VIP_UNLUCKY_NICKNAME_PROBABILITY, probability).apply()
+    }
+    
+    fun getVipUnluckyNicknameProbability(): Float {
+        return sharedPreferences.getFloat(KEY_VIP_UNLUCKY_NICKNAME_PROBABILITY, 0.8f) // 默认80%
+    }
+    
+    fun saveVipLuckyNicknameProbability(probability: Float) {
+        sharedPreferences.edit().putFloat(KEY_VIP_LUCKY_NICKNAME_PROBABILITY, probability).apply()
+    }
+    
+    fun getVipLuckyNicknameProbability(): Float {
+        return sharedPreferences.getFloat(KEY_VIP_LUCKY_NICKNAME_PROBABILITY, 0.8f) // 默认80%
     }
 }

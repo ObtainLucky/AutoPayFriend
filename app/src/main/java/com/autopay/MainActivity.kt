@@ -112,10 +112,11 @@ fun RandomPaymentApp(modifier: Modifier = Modifier) {
     val isNicknameScreen by remember { derivedStateOf { currentScreen == Screen.NICKNAME } }
     val isResultScreen by remember { derivedStateOf { currentScreen == Screen.RESULT } }
     val isSettingsScreen by remember { derivedStateOf { currentScreen == Screen.SETTINGS } }
+    val isAboutAuthorScreen by remember { derivedStateOf { currentScreen == Screen.ABOUT_AUTHOR } }
     
     Box(modifier = modifier.fillMaxSize()) {
-        // 使用滚动的界面（InputScreen和SettingsScreen）
-        if (isInputScreen || isSettingsScreen) {
+        // 使用滚动的界面（InputScreen、SettingsScreen和AboutAuthorScreen）
+        if (isInputScreen || isSettingsScreen || isAboutAuthorScreen) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -123,36 +124,36 @@ fun RandomPaymentApp(modifier: Modifier = Modifier) {
                     .padding(16.dp)
             ) {
         // 标题栏
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // 占位符，保持布局平衡
-            Spacer(modifier = Modifier.width(48.dp))
-            
-            Text(
-                text = "🎲 随机付款神器",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center
-            )
-            
-            // 设置按钮
-            IconButton(
-                onClick = { currentScreen = Screen.SETTINGS }
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "设置",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-        }
+                Row(
+                     modifier = Modifier
+                         .fillMaxWidth()
+                         .padding(vertical = 16.dp),
+                     horizontalArrangement = Arrangement.SpaceBetween,
+                     verticalAlignment = Alignment.CenterVertically
+                 ) {
+                     // 占位符，保持布局平衡
+                     Spacer(modifier = Modifier.width(48.dp))
+                     
+                     Text(
+                         text = "🎲 随机付款神器",
+                         fontSize = 28.sp,
+                         fontWeight = FontWeight.Bold,
+                         color = MaterialTheme.colorScheme.primary,
+                         textAlign = TextAlign.Center
+                     )
+                     
+                     // 设置按钮
+                     IconButton(
+                         onClick = { currentScreen = Screen.SETTINGS }
+                     ) {
+                         Icon(
+                             imageVector = Icons.Default.Settings,
+                             contentDescription = "设置",
+                             tint = MaterialTheme.colorScheme.primary,
+                             modifier = Modifier.size(28.dp)
+                         )
+                     }
+                 }
         
         AnimatedVisibility(
                     visible = isInputScreen,
@@ -183,7 +184,13 @@ fun RandomPaymentApp(modifier: Modifier = Modifier) {
                                             personCount = personCount,
                                             minPaymentCents = paymentAllocator.yuanToCents(minPayment),
                                             maxPaymentCents = maxPayment?.let { paymentAllocator.yuanToCents(it) },
-                                            precisionList = precisionList
+                                            precisionList = precisionList,
+                                            participantNicknames = nicknames,
+                                            vipUnluckyNicknames = preferencesManager.getVipUnluckyNicknames(),
+                                            vipLuckyNicknames = preferencesManager.getVipLuckyNicknames(),
+                                            vipUnluckyProbability = preferencesManager.getVipUnluckyNicknameProbability(),
+                                            vipLuckyProbability = preferencesManager.getVipLuckyNicknameProbability(),
+                                            vipEnabled = preferencesManager.getVipEnabled()
                                         )
                                         
                                         Pair(nicknames, calculationResult)
@@ -215,6 +222,19 @@ fun RandomPaymentApp(modifier: Modifier = Modifier) {
                           slideOutVertically(animationSpec = tween(200, easing = FastOutSlowInEasing))
                 ) {
                     SettingsScreen(
+                        onBack = { currentScreen = Screen.INPUT },
+                        onAboutAuthor = { currentScreen = Screen.ABOUT_AUTHOR }
+                    )
+                }
+                
+                AnimatedVisibility(
+                    visible = isAboutAuthorScreen,
+                    enter = fadeIn(animationSpec = tween(200, easing = FastOutSlowInEasing)) + 
+                           slideInVertically(animationSpec = tween(200, easing = FastOutSlowInEasing)),
+                    exit = fadeOut(animationSpec = tween(200, easing = FastOutSlowInEasing)) + 
+                          slideOutVertically(animationSpec = tween(200, easing = FastOutSlowInEasing))
+                ) {
+                    AboutAuthorScreen(
                         onBack = { currentScreen = Screen.INPUT }
                     )
                 }
@@ -233,7 +253,13 @@ fun RandomPaymentApp(modifier: Modifier = Modifier) {
                                 totalAmountCents = paymentAllocator.yuanToCents(calculation.totalAmount),
                                 personCount = calculation.personCount,
                                 minPaymentCents = paymentAllocator.yuanToCents(calculation.minPayment),
-                                maxPaymentCents = calculation.maxPayment?.let { paymentAllocator.yuanToCents(it) }
+                                maxPaymentCents = calculation.maxPayment?.let { paymentAllocator.yuanToCents(it) },
+                                participantNicknames = nicknames,
+                                vipUnluckyNicknames = preferencesManager.getVipUnluckyNicknames(),
+                                vipLuckyNicknames = preferencesManager.getVipLuckyNicknames(),
+                                vipUnluckyProbability = preferencesManager.getVipUnluckyNicknameProbability(),
+                                vipLuckyProbability = preferencesManager.getVipLuckyNicknameProbability(),
+                                vipEnabled = preferencesManager.getVipEnabled()
                             )
                             paymentResult = result
                             currentScreen = Screen.RESULT
@@ -267,7 +293,13 @@ fun RandomPaymentApp(modifier: Modifier = Modifier) {
                                                 personCount = calculation.personCount,
                                                 minPaymentCents = paymentAllocator.yuanToCents(calculation.minPayment),
                                                 maxPaymentCents = calculation.maxPayment?.let { paymentAllocator.yuanToCents(it) },
-                                                precisionList = precisionList
+                                                precisionList = precisionList,
+                                                participantNicknames = participantNicknames,
+                                                vipUnluckyNicknames = preferencesManager.getVipUnluckyNicknames(),
+                                                vipLuckyNicknames = preferencesManager.getVipLuckyNicknames(),
+                                                vipUnluckyProbability = preferencesManager.getVipUnluckyNicknameProbability(),
+                                                vipLuckyProbability = preferencesManager.getVipLuckyNicknameProbability(),
+                                                vipEnabled = preferencesManager.getVipEnabled()
                                             )
                                         }
                                         paymentResult = newResult
@@ -288,7 +320,7 @@ fun RandomPaymentApp(modifier: Modifier = Modifier) {
 }
 
 enum class Screen {
-    INPUT, NICKNAME, RESULT, SETTINGS
+    INPUT, NICKNAME, RESULT, SETTINGS, ABOUT_AUTHOR
 }
 
 @Preview(showBackground = true)
